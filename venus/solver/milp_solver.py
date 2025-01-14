@@ -85,6 +85,7 @@ class MILPSolver:
             MILPSolver.config
         )
         # Optimise
+        gmodel.setParam('OutputFlag', 0)
         if MILPSolver.config.SOLVER.callback_enabled() and MILPSolver.lp is not True:
             gmodel.optimize(MILPSolver._callback)
         else:

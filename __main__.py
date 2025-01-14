@@ -173,5 +173,5 @@ def main():
     venus = Venus(nn=ARGS.net, spec=ARGS.spec, config=config)
     venus.verify()
 
-if __name__ == "__main__":
+if __name__ == "__main__": 
     main()

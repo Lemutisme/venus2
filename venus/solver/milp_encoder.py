@@ -104,13 +104,15 @@ class MILPEncoder:
 
         for i in range(self.prob.nn.tail.depth + 1):
             nodes = self.prob.nn.get_node_by_depth(i)
+            print(nodes)
             for j in nodes:
+
                 if j.has_relu_activation() is True:
                     p_idx = j.from_node[-1].get_milp_var_indices()
                     j.set_milp_var_indices(out_start=p_idx[0], out_end=p_idx[1])
 
                 elif isinstance(j, Relu):
-                    self.add_output_vars(j, gmodel)
+                    self.add_output_vars(j, gmodel, i)
                     if linear_approx is not True:
                         self.add_relu_delta_vars(j, gmodel)
 
@@ -131,7 +133,7 @@ class MILPEncoder:
                 else:
                     raise TypeError(f'The MILP encoding of node {j} is not supported')
 
-    def add_output_vars(self, node: Node, gmodel: Model):
+    def add_output_vars(self, node: Node, gmodel: Model, i: int=0):
         """
         Creates a real-valued MILP variable for each of the outputs of a given
         node.
@@ -148,14 +150,16 @@ class MILPEncoder:
                 gmodel.addVars(
                     int(node.output_size),
                     lb=node.bounds.lower.flatten(),
-                    ub=node.bounds.upper.flatten()
+                    ub=node.bounds.upper.flatten(),
+                    name=f'lay/input_{i}'
                 ).values()
             ).reshape(node.output_shape)
         else:
             if isinstance(node, Relu):
                 node.out_vars = np.array(
                     gmodel.addVars(
-                        (node.output_size.item(),), lb=0, ub=GRB.INFINITY
+                        (node.output_size.item(),), lb=0, ub=GRB.INFINITY,
+                        name=f'Relu/input_{i}'
                     ).values()
                 ).reshape(node.output_shape)
             else:
@@ -189,7 +193,8 @@ class MILPEncoder:
         if node.get_unstable_count() > 0:
             node.delta_vars[node.get_unstable_flag().flatten()] = np.array(
                 gmodel.addVars(
-                    node.get_unstable_count().item(), vtype=GRB.BINARY
+                    node.get_unstable_count().item(), vtype=GRB.BINARY,
+                    name=f'aReLU_{node.depth}'
                 ).values()
             )
         node.delta_vars = node.delta_vars.reshape(node.output_shape)

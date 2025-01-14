@@ -47,11 +47,15 @@ class IdealFormulation(Cuts):
             model: Gurobi model.
         """
         cuts = self.build_cuts()
+        if cuts:
+            print('Cuts:', cuts)
+            self.logger.info(f'Added ideal cuts, {cuts}')
         ts = timer()
         for lhs, rhs in cuts:
             self.gmodel.cbCut(lhs <= rhs)
         te = timer()
         if len(cuts) > 0:
+            print('Added ideal cuts, #cuts:', lhs, '<=', rhs)
             self.logger.info(f'Added ideal cuts, #cuts: {len(cuts)}, time: {te - ts}')
 
     def build_cuts(self):

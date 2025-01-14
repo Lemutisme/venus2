@@ -79,17 +79,22 @@ class DepCuts(Cuts):
                 # add the constraint as per the type of the dependency
                 if dep == DependencyType.INACTIVE_INACTIVE:
                     self.gmodel.cbCut(delta2 <= le + delta1)
+                    DepCuts.logger.info(f'Added dependency cuts', delta2, '<=', le, '+', delta1)
                 elif dep == DependencyType.INACTIVE_ACTIVE:
                     self.gmodel.cbCut(1 - delta2 <= le + delta1)
+                    DepCuts.logger.info(f'Added dependency cuts', 1 - delta2, '<=', le, '+', delta1)
                 elif dep == DependencyType.ACTIVE_INACTIVE:
                     self.gmodel.cbCut(delta2 <= le + 1 - delta1)
+                    DepCuts.logger.info(f'Added dependency cuts', delta2, '<=', le, '+', 1 - delta1)
                 elif dep == DependencyType.ACTIVE_ACTIVE:
                     self.gmodel.cbCut(1 - delta2 <= le + 1 - delta1)
+                    DepCuts.logger.info(f'Added dependency cuts', 1 - delta2, '<=', le, '+', 1 - delta1)
 
 
         self.prob.nn.use_cache_bounds()
         te = timer()
         DepCuts.logger.info(f'Added dependency cuts, #cuts: {dg.get_total_deps_count()}, time: {te - ts}')
+
 
 
     def _get_current_delta(self):
